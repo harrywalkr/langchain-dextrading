@@ -1,0 +1,71 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-dextrading"
+dynamic = ["version"]
+description = "LangChain tools for DexTrading: on-chain traders worth copying, wallet report cards, copy squads and what proven wallets are buying. Read-only, no API key."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "DexTrading" }]
+keywords = [
+    "langchain",
+    "langchain-tools",
+    "mcp",
+    "crypto",
+    "on-chain",
+    "solana",
+    "copy-trading",
+    "wallet-analytics",
+    "smart-money",
+    "ai-agents",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = [
+    "langchain-core>=0.3.15,<2.0.0",
+    "httpx>=0.25.0,<1.0.0",
+]
+
+[project.urls]
+Homepage = "https://dextrading.com/mcp"
+Documentation = "https://dextrading.com/mcp"
+Repository = "https://github.com/harrywalkr/langchain-dextrading"
+Issues = "https://github.com/harrywalkr/langchain-dextrading/issues"
+
+[dependency-groups]
+test = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-socket>=0.7",
+    "langchain-tests>=0.3.20",
+]
+test_integration = ["langchain>=1.0"]
+
+[tool.hatch.version]
+path = "langchain_dextrading/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["langchain_dextrading", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["langchain_dextrading"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: calls the live DexTrading MCP server"]
