@@ -85,7 +85,10 @@ def test_request_shape_and_answer() -> None:
     (req,) = rec.requests
     assert str(req.url) == DEFAULT_MCP_URL
     assert req.method == "POST"
-    assert req.headers["user-agent"].startswith(f"langchain-dextrading/{__version__}")
+    # The tests label themselves (tests/conftest.py); real use sends langchain-dextrading/<version>.
+    assert req.headers["user-agent"] == (
+        f"langchain-dextrading-tests/{__version__} (+https://dextrading.com/mcp)"
+    )
     assert "application/json" in req.headers["accept"]
     body = rec.bodies[0]
     assert body["jsonrpc"] == "2.0"
@@ -273,6 +276,13 @@ def test_toolkit() -> None:
         assert tool.timeout == 5
     tools[0].invoke({})
     assert len(rec.requests) == 1
+
+
+def test_custom_user_agent() -> None:
+    rec = Recorder()
+    client = DexTradingClient(user_agent="my-app/2.0", transport=httpx.MockTransport(rec))
+    DexTradingFindTradersToCopy(client=client).invoke({})
+    assert rec.requests[0].headers["user-agent"] == "my-app/2.0"
 
 
 def test_custom_base_url() -> None:

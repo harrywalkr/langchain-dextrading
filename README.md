@@ -64,9 +64,12 @@ print(result["messages"][-1].content)
 ## Options
 
 ```python
-from langchain_dextrading import DexTradingToolkit
+from langchain_dextrading import DexTradingClient, DexTradingToolkit
 
 toolkit = DexTradingToolkit(timeout=60)  # seconds to wait for an answer
+
+# Name your app in the User-Agent (default: langchain-dextrading/<version>)
+toolkit = DexTradingToolkit(client=DexTradingClient(user_agent="my-research-agent/1.0"))
 ```
 
 A wrong input (for example an address that is not a wallet) comes back to the model as the tool's answer, so the
@@ -86,6 +89,9 @@ pip install -e . langchain-tests pytest pytest-asyncio pytest-socket "langchain>
 pytest --disable-socket --allow-unix-socket tests/unit_tests   # no network
 pytest tests/integration_tests                                  # calls the live server
 ```
+
+The tests send the User-Agent `langchain-dextrading-tests/<version>` (see `tests/conftest.py`). On GitHub, every push
+runs the unit tests; the live tests run before each release and on demand.
 
 ## License
 

@@ -10,7 +10,22 @@ permissions:
   contents: read
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install . langchain-tests pytest pytest-asyncio pytest-socket "langchain>=1.0"
+      - name: Unit tests (no network)
+        run: python -m pytest --disable-socket --allow-unix-socket tests/unit_tests
+      - name: Integration tests (live DexTrading MCP server, labelled as tests)
+        run: python -m pytest tests/integration_tests
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

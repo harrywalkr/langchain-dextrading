@@ -35,6 +35,9 @@ class DexTradingClient:
     Args:
         base_url: The MCP endpoint. Defaults to ``https://dextrading.com/api/mcp``.
         timeout: Seconds to wait for an answer.
+        user_agent: Optional User-Agent to send instead of
+            ``langchain-dextrading/<version>``, for example to tell an app's own
+            test runs apart from real use.
         transport: Optional ``httpx`` transport (used by tests).
         async_transport: Optional ``httpx`` async transport (used by tests).
     """
@@ -44,11 +47,13 @@ class DexTradingClient:
         base_url: str = DEFAULT_MCP_URL,
         timeout: float = 30.0,
         *,
+        user_agent: Optional[str] = None,
         transport: Optional[httpx.BaseTransport] = None,
         async_transport: Optional[httpx.AsyncBaseTransport] = None,
     ) -> None:
         self.base_url = base_url
         self.timeout = timeout
+        self.user_agent = user_agent
         self._transport = transport
         self._async_transport = async_transport
 
@@ -63,13 +68,12 @@ class DexTradingClient:
             "params": {"name": name, "arguments": arguments},
         }
 
-    @staticmethod
-    def _headers() -> dict[str, str]:
+    def _headers(self) -> dict[str, str]:
         return {
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",
             "MCP-Protocol-Version": PROTOCOL_VERSION,
-            "User-Agent": USER_AGENT,
+            "User-Agent": self.user_agent or USER_AGENT,
         }
 
     @staticmethod

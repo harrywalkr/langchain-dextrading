@@ -1,15 +1,19 @@
 name: Tests
 
+# Every push: unit tests only (a fake server, no network).
+# The live tests against https://dextrading.com/api/mcp run before each release
+# (publish.yml) or by hand from the Actions tab ("Run workflow").
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  test:
+  unit:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -21,8 +25,19 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
-        run: python -m pip install . langchain-tests pytest pytest-asyncio pytest-socket "langchain>=1.0"
+        run: python -m pip install . langchain-tests pytest pytest-asyncio pytest-socket
       - name: Unit tests (no network)
         run: python -m pytest --disable-socket --allow-unix-socket tests/unit_tests
+
+  live:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install . langchain-tests pytest pytest-asyncio pytest-socket "langchain>=1.0"
       - name: Integration tests (live DexTrading MCP server)
         run: python -m pytest tests/integration_tests
