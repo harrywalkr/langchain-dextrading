@@ -10,6 +10,8 @@ from langchain_dextrading import (
     DexTradingBuildCopySquad,
     DexTradingCompareTraders,
     DexTradingFindTradersToCopy,
+    DexTradingNarrativesNow,
+    DexTradingNarrativeTradersToCopy,
     DexTradingSmartMoneyBuyingNow,
     DexTradingTraderReportCard,
 )
@@ -84,3 +86,31 @@ class TestSmartMoneyBuyingNowIntegration(ToolsIntegrationTests):
     @property
     def tool_invoke_params_example(self) -> dict:
         return {"chain": "solana", "period": "24h", "limit": 3}
+
+
+class TestNarrativesNowIntegration(ToolsIntegrationTests):
+    @property
+    def tool_constructor(self) -> Any:
+        return DexTradingNarrativesNow
+
+    @property
+    def tool_constructor_params(self) -> dict:
+        return {}
+
+    @property
+    def tool_invoke_params_example(self) -> dict:
+        return {"chain": "solana", "limit": 2}
+
+
+class TestNarrativeTradersToCopyIntegration(ToolsIntegrationTests):
+    @property
+    def tool_constructor(self) -> Any:
+        return DexTradingNarrativeTradersToCopy
+
+    @property
+    def tool_constructor_params(self) -> dict:
+        return {}
+
+    @property
+    def tool_invoke_params_example(self) -> dict:
+        return {"chain": "solana", "size": 3}

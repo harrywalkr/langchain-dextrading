@@ -24,6 +24,9 @@ CopyChain = Literal["solana", "bsc", "base", "robinhood"]
 AnyChain = Literal["solana", "eth", "bsc", "base", "arbitrum", "optimism", "robinhood"]
 """Chains DexTrading analyzes wallets on."""
 
+NarrativeChain = Literal["solana", "bsc", "base", "eth", "robinhood"]
+"""Chains DexTrading reads meme coin narratives on."""
+
 Style = Literal["any", "scalper", "dayTrader", "swing", "holder"]
 
 _WALLET = "A Solana or EVM (0x...) wallet address."
@@ -120,6 +123,38 @@ class SmartMoneyBuyingNowInput(BaseModel):
         default="24h", description="Buys of the last 24h or 7d."
     )
     limit: int = Field(default=8, ge=1, le=15, description="How many coins (1-15).")
+
+
+class NarrativesNowInput(BaseModel):
+    """Input for DexTradingNarrativesNow."""
+
+    chain: NarrativeChain = Field(
+        default="solana",
+        description=(
+            "Chain: solana (Solana), bsc (BNB Chain), base (Base), eth (Ethereum) or "
+            "robinhood (Robinhood Chain)."
+        ),
+    )
+    limit: int = Field(default=5, ge=1, le=8, description="How many narratives (1-8).")
+
+
+class NarrativeTradersToCopyInput(BaseModel):
+    """Input for DexTradingNarrativeTradersToCopy."""
+
+    chain: CopyChain = Field(
+        default="solana",
+        description="Chain: solana, bsc (BNB Chain), base or robinhood (Robinhood Chain).",
+    )
+    narrative: Optional[str] = Field(
+        default=None,
+        max_length=60,
+        description=(
+            "A theme (AI, dogs, cats, frogs, animals, people, politics, gaming, defi, "
+            "culture) or a story's name from dextrading_narratives_now. Optional: "
+            "default the narrative proven wallets bought most."
+        ),
+    )
+    size: int = Field(default=4, ge=2, le=5, description="How many wallets (2-5).")
 
 
 # -- tools -----------------------------------------------------------------
@@ -295,10 +330,65 @@ class DexTradingSmartMoneyBuyingNow(_DexTradingTool):
     args_schema: type[BaseModel] = SmartMoneyBuyingNowInput
 
 
+class DexTradingNarrativesNow(_DexTradingTool):
+    """The meme coin narratives leading a chain right now, dated.
+
+    Invocation:
+        .. code-block:: python
+
+            from langchain_dextrading import DexTradingNarrativesNow
+
+            tool = DexTradingNarrativesNow()
+            tool.invoke({"chain": "solana", "limit": 3})
+    """
+
+    mcp_tool: ClassVar[str] = "narratives_now"
+    name: str = "dextrading_narratives_now"
+    description: str = (
+        "Which meme coin narratives lead a chain right now (Solana by default): the "
+        "themes leading its trending DEX tokens by 24-hour volume (AI, dog, cat, frog "
+        "memes, politics, culture...), each with its top coins, why each coin trends now "
+        "(the news or story behind it), how many proven wallets bought it and how many "
+        "copycat coins launched; the biggest driver of the day; and the narratives that "
+        "started in the last 24 hours with their main mover's full contract address. "
+        "Dated. General information, not personal investment advice. Returns JSON."
+    )
+    args_schema: type[BaseModel] = NarrativesNowInput
+
+
+class DexTradingNarrativeTradersToCopy(_DexTradingTool):
+    """Who to copy in a meme coin narrative, and a copy group of them.
+
+    Invocation:
+        .. code-block:: python
+
+            from langchain_dextrading import DexTradingNarrativeTradersToCopy
+
+            tool = DexTradingNarrativeTradersToCopy()
+            tool.invoke({"chain": "solana", "narrative": "AI", "size": 4})
+    """
+
+    mcp_tool: ClassVar[str] = "narrative_traders_to_copy"
+    name: str = "dextrading_narrative_traders_to_copy"
+    description: str = (
+        "Who to copy in a meme coin narrative: the proven wallets (a profitable 30-day "
+        "record on DexTrading) that bought a narrative's coins in the last 7 days, each "
+        "with the narrative's coins it bought, its 30-day profit and win rate, and a copy "
+        "link; plus a copy group of them (bought only when several agree) with a link "
+        "that opens DexTrading's group copy form filled in. Name a narrative (AI, dogs, "
+        "cats, frogs, politics, or a story from dextrading_narratives_now) or leave it "
+        "out for the narrative proven wallets bought most. Launchers of their own coins "
+        "are left out. General information, not personal investment advice. Returns JSON."
+    )
+    args_schema: type[BaseModel] = NarrativeTradersToCopyInput
+
+
 ALL_TOOLS: tuple[type[_DexTradingTool], ...] = (
     DexTradingFindTradersToCopy,
     DexTradingTraderReportCard,
     DexTradingCompareTraders,
     DexTradingBuildCopySquad,
     DexTradingSmartMoneyBuyingNow,
+    DexTradingNarrativesNow,
+    DexTradingNarrativeTradersToCopy,
 )

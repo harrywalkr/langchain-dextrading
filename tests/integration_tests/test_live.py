@@ -8,6 +8,8 @@ from langchain_dextrading import (
     DexTradingBuildCopySquad,
     DexTradingCompareTraders,
     DexTradingFindTradersToCopy,
+    DexTradingNarrativesNow,
+    DexTradingNarrativeTradersToCopy,
     DexTradingSmartMoneyBuyingNow,
     DexTradingToolkit,
     DexTradingTraderReportCard,
@@ -49,7 +51,20 @@ def test_bad_wallet_message_reaches_the_model() -> None:
     assert "not a Solana or EVM wallet address" in out
 
 
+def test_narratives_now() -> None:
+    out = DexTradingNarrativesNow().invoke({"chain": "solana", "limit": 3})
+    json.loads(out)
+    assert "dextrading.com" in out
+
+
+def test_narrative_traders_to_copy() -> None:
+    out = DexTradingNarrativeTradersToCopy().invoke({"chain": "solana", "size": 3})
+    json.loads(out)
+    assert "dextrading.com" in out
+
+
 async def test_toolkit_async() -> None:
-    tools = DexTradingToolkit().get_tools()
-    out = await tools[-1].ainvoke({"chain": "solana", "limit": 2})
+    tools = {t.name: t for t in DexTradingToolkit().get_tools()}
+    assert len(tools) == 7
+    out = await tools["dextrading_smart_money_buying_now"].ainvoke({"chain": "solana", "limit": 2})
     json.loads(out)

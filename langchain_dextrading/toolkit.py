@@ -12,8 +12,9 @@ from langchain_dextrading.tools import ALL_TOOLS
 
 
 class DexTradingToolkit(BaseToolkit):
-    """The five read-only DexTrading tools: find traders to copy, a wallet's report
-    card, compare wallets, build a copy squad and what smart money is buying now.
+    """The seven read-only DexTrading tools: find traders to copy, a wallet's report
+    card, compare wallets, build a copy squad, what smart money is buying now, the meme
+    coin narratives leading a chain and the proven wallets to copy in a narrative.
 
     Setup:
         .. code-block:: bash
@@ -40,7 +41,7 @@ class DexTradingToolkit(BaseToolkit):
     """Optional client shared by the tools (for tests or a custom transport)."""
 
     def get_tools(self) -> List[BaseTool]:
-        """Return the five DexTrading tools."""
+        """Return the seven DexTrading tools."""
         return [
             tool(base_url=self.base_url, timeout=self.timeout, client=self.client)
             for tool in ALL_TOOLS

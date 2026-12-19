@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "langchain-dextrading"
 dynamic = ["version"]
-description = "LangChain tools for DexTrading: on-chain traders worth copying, wallet report cards, copy squads and what proven wallets are buying. Read-only, no API key."
+description = "LangChain tools for DexTrading: on-chain traders worth copying, wallet report cards, copy squads, what proven wallets are buying and the meme coin narratives leading a chain. Read-only, no API key."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -21,6 +21,8 @@ keywords = [
     "copy-trading",
     "wallet-analytics",
     "smart-money",
+    "meme-coins",
+    "narratives",
     "ai-agents",
 ]
 classifiers = [

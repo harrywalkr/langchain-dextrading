@@ -18,6 +18,8 @@ from langchain_dextrading import (
     DexTradingClient,
     DexTradingCompareTraders,
     DexTradingFindTradersToCopy,
+    DexTradingNarrativesNow,
+    DexTradingNarrativeTradersToCopy,
     DexTradingSmartMoneyBuyingNow,
     DexTradingToolkit,
     DexTradingTraderReportCard,
@@ -113,6 +115,12 @@ def test_none_arguments_are_dropped() -> None:
         (DexTradingCompareTraders, "compare_traders", {"wallets": ["W1", "W2"]}),
         (DexTradingBuildCopySquad, "build_copy_squad", {"size": 2}),
         (DexTradingSmartMoneyBuyingNow, "smart_money_buying_now", {"chain": "eth"}),
+        (DexTradingNarrativesNow, "narratives_now", {"chain": "base", "limit": 3}),
+        (
+            DexTradingNarrativeTradersToCopy,
+            "narrative_traders_to_copy",
+            {"narrative": "AI", "size": 3},
+        ),
     ],
 )
 def test_each_tool_calls_its_mcp_tool(tool_cls: Any, mcp_name: str, args: dict) -> None:
@@ -268,6 +276,8 @@ def test_toolkit() -> None:
         "dextrading_compare_traders",
         "dextrading_build_copy_squad",
         "dextrading_smart_money_buying_now",
+        "dextrading_narratives_now",
+        "dextrading_narrative_traders_to_copy",
     ]
     for tool in tools:
         # Names every chat model provider accepts.
@@ -292,3 +302,18 @@ def test_custom_base_url() -> None:
     )
     DexTradingFindTradersToCopy(client=client).invoke({})
     assert str(rec.requests[0].url) == "https://example.test/mcp"
+
+
+def test_narrative_inputs_are_checked_before_any_call() -> None:
+    rec = Recorder()
+    with pytest.raises(ValidationError):
+        DexTradingNarrativesNow(client=client_for(rec)).invoke({"chain": "arbitrum"})
+    with pytest.raises(ValidationError):
+        DexTradingNarrativesNow(client=client_for(rec)).invoke({"limit": 9})
+    with pytest.raises(ValidationError):
+        DexTradingNarrativeTradersToCopy(client=client_for(rec)).invoke({"chain": "eth"})
+    with pytest.raises(ValidationError):
+        DexTradingNarrativeTradersToCopy(client=client_for(rec)).invoke({"size": 6})
+    with pytest.raises(ValidationError):
+        DexTradingNarrativeTradersToCopy(client=client_for(rec)).invoke({"narrative": "x" * 61})
+    assert rec.requests == []
